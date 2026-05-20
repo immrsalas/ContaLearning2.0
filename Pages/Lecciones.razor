@@ -1,0 +1,19 @@
+@page "/lecciones"
+
+<h1>Lecciones</h1>
+<p class="muted">Lee los temas principales antes de pasar al quiz. Cada tarjeta tiene explicación, ejemplo y tip para estudiar rápido.</p>
+
+<div class="lesson-grid">
+@foreach (var item in BancoDatos.Lecciones)
+{
+    <article class="card lesson">
+        <h2>@item.Titulo</h2>
+        <p>@item.Explicacion</p>
+        <div class="example"><b>Ejemplo:</b> @item.Ejemplo</div>
+        @if (!string.IsNullOrWhiteSpace(item.Tip))
+        {
+            <div class="tip"><b>Tip:</b> @item.Tip</div>
+        }
+    </article>
+}
+</div>

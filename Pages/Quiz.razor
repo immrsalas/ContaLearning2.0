@@ -1,0 +1,79 @@
+@page "/quiz"
+
+<h1>Quiz de Contabilidad</h1>
+<p class="muted">Selecciona la respuesta correcta. Al final verás tu puntaje.</p>
+
+@if (!terminado)
+{
+    <div class="card quiz-card">
+        <div class="progress">Pregunta @(indice + 1) de @BancoDatos.Preguntas.Count</div>
+        <h2>@PreguntaActual.Texto</h2>
+
+        <div class="options">
+        @foreach (var opcion in PreguntaActual.Opciones)
+        {
+            <button disabled="@respondido" class="option" @onclick="() => Responder(opcion)">@opcion</button>
+        }
+        </div>
+
+        @if (respondido)
+        {
+            <div class="feedback @(correcta ? "ok" : "bad")">
+                @(correcta ? "Correcto ✅" : "Incorrecto ❌") - @PreguntaActual.Retroalimentacion
+            </div>
+            <button class="button" @onclick="Siguiente">Siguiente</button>
+        }
+    </div>
+}
+else
+{
+    <div class="card result">
+        <h2>Resultado final</h2>
+        <p class="big-score">@puntaje / @BancoDatos.Preguntas.Count</p>
+        <p>@MensajeResultado</p>
+        <button class="button" @onclick="Reiniciar">Reintentar</button>
+    </div>
+}
+
+@code {
+    private int indice = 0;
+    private int puntaje = 0;
+    private bool respondido = false;
+    private bool correcta = false;
+    private bool terminado = false;
+
+    private Pregunta PreguntaActual => BancoDatos.Preguntas[indice];
+
+    private string MensajeResultado => puntaje switch
+    {
+        >= 5 => "Excelente. Dominas los conceptos básicos.",
+        >= 3 => "Bien. Solo necesitas repasar algunos conceptos.",
+        _ => "Necesitas repasar las lecciones antes de volver a intentar."
+    };
+
+    private void Responder(string opcion)
+    {
+        respondido = true;
+        correcta = opcion == PreguntaActual.Respuesta;
+        if (correcta) puntaje++;
+    }
+
+    private void Siguiente()
+    {
+        if (indice < BancoDatos.Preguntas.Count - 1)
+        {
+            indice++;
+            respondido = false;
+            correcta = false;
+        }
+        else
+        {
+            terminado = true;
+        }
+    }
+
+    private void Reiniciar()
+    {
+        indice = 0; puntaje = 0; respondido = false; correcta = false; terminado = false;
+    }
+}

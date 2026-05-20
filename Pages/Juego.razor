@@ -1,0 +1,152 @@
+@page "/juego"
+@implements IDisposable
+
+<h1>Mini juego contra tiempo</h1>
+<p class="muted">Clasifica la cuenta contable antes de que se acabe el tiempo.</p>
+
+<div class="card game-card">
+    @if (!jugando && !terminado)
+    {
+        <h2>Clasifica la cuenta</h2>
+        <p>Tendrás 45 segundos. Cada respuesta correcta suma 1 punto.</p>
+        <button class="button" @onclick="Iniciar">Iniciar juego</button>
+    }
+
+    @if (jugando)
+    {
+        <div class="game-top">
+            <span>⏱ Tiempo: @tiempo</span>
+            <span>⭐ Puntaje: @puntaje</span>
+            <span>🎯 Pregunta: @respondidas</span>
+        </div>
+        <h2>@cuentaActual.Nombre</h2>
+        <p class="muted">Elige a qué clasificación pertenece esta cuenta.</p>
+        <div class="options">
+            @foreach (var tipo in tipos)
+            {
+                <button class="option" @onclick="() => Clasificar(tipo)">@tipo</button>
+            }
+        </div>
+        <p class="feedback">@mensaje</p>
+        @if (!string.IsNullOrWhiteSpace(explicacion))
+        {
+            <p class="small-note">@explicacion</p>
+        }
+    }
+
+    @if (terminado)
+    {
+        <h2>Juego terminado</h2>
+        <p class="big-score">Puntaje: @puntaje / @respondidas</p>
+        <p>@MensajeFinal()</p>
+        <button class="button" @onclick="Reiniciar">Jugar otra vez</button>
+    }
+</div>
+
+@code {
+    private List<string> tipos = new() { "Activo", "Pasivo", "Capital", "Ingreso", "Gasto" };
+    private Cuenta cuentaActual = BancoDatos.Cuentas[0];
+    private Random random = new();
+    private int tiempo = 45;
+    private int puntaje = 0;
+    private int respondidas = 0;
+    private int ultimoIndice = -1;
+    private bool jugando = false;
+    private bool terminado = false;
+    private string mensaje = "";
+    private string explicacion = "";
+    private System.Timers.Timer? timer;
+
+    private void Iniciar()
+    {
+        tiempo = 45;
+        puntaje = 0;
+        respondidas = 0;
+        ultimoIndice = -1;
+        jugando = true;
+        terminado = false;
+        mensaje = "";
+        explicacion = "";
+        NuevaCuenta();
+
+        timer?.Dispose();
+        timer = new System.Timers.Timer(1000);
+        timer.Elapsed += async (_, _) =>
+        {
+            if (tiempo > 0) tiempo--;
+            if (tiempo <= 0) Finalizar();
+            await InvokeAsync(StateHasChanged);
+        };
+        timer.Start();
+    }
+
+    private void Clasificar(string tipo)
+    {
+        respondidas++;
+
+        if (tipo == cuentaActual.Tipo)
+        {
+            puntaje++;
+            mensaje = "Correcto ✅";
+        }
+        else
+        {
+            mensaje = $"Incorrecto ❌ Era {cuentaActual.Tipo}";
+        }
+
+        explicacion = cuentaActual.Descripcion;
+        NuevaCuenta();
+    }
+
+    private void NuevaCuenta()
+    {
+        if (BancoDatos.Cuentas.Count <= 1)
+        {
+            cuentaActual = BancoDatos.Cuentas[0];
+            return;
+        }
+
+        int nuevoIndice;
+        do
+        {
+            nuevoIndice = random.Next(BancoDatos.Cuentas.Count);
+        } while (nuevoIndice == ultimoIndice);
+
+        ultimoIndice = nuevoIndice;
+        cuentaActual = BancoDatos.Cuentas[nuevoIndice];
+    }
+
+    private void Finalizar()
+    {
+        jugando = false;
+        terminado = true;
+        timer?.Stop();
+    }
+
+    private void Reiniciar()
+    {
+        terminado = false;
+        jugando = false;
+        puntaje = 0;
+        respondidas = 0;
+        tiempo = 45;
+        mensaje = "";
+        explicacion = "";
+    }
+
+    private string MensajeFinal()
+    {
+        if (respondidas == 0) return "No respondiste preguntas. Intenta otra vez.";
+
+        double porcentaje = (double)puntaje / respondidas;
+
+        if (porcentaje >= 0.85) return "Excelente. Ya identificas muy bien las cuentas contables.";
+        if (porcentaje >= 0.60) return "Vas bien. Repasa las cuentas que confundiste y vuelve a intentarlo.";
+        return "Necesitas repasar las lecciones de activo, pasivo, capital, ingresos y gastos.";
+    }
+
+    public void Dispose()
+    {
+        timer?.Dispose();
+    }
+}

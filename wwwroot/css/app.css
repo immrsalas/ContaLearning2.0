@@ -1,0 +1,44 @@
+* { box-sizing: border-box; }
+body { margin: 0; font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6fb; color: #1e293b; }
+a { color: inherit; text-decoration: none; }
+.loading { padding: 40px; text-align: center; font-size: 22px; }
+.shell { display: flex; min-height: 100vh; }
+.sidebar { width: 250px; background: #111827; color: white; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+.brand { font-size: 24px; font-weight: 800; margin-bottom: 20px; }
+.sidebar a { padding: 12px 14px; border-radius: 14px; color: #d1d5db; }
+.sidebar a.active, .sidebar a:hover { background: #2563eb; color: white; }
+.content { flex: 1; padding: 34px; max-width: 1100px; margin: auto; }
+h1 { font-size: 42px; margin: 0 0 10px; }
+h2 { margin-top: 0; }
+.muted { color: #64748b; font-size: 18px; }
+.hero { display: grid; grid-template-columns: 1.5fr .8fr; gap: 24px; align-items: center; background: linear-gradient(135deg, #2563eb, #0f172a); color: white; border-radius: 28px; padding: 40px; margin-bottom: 24px; }
+.hero p { font-size: 20px; line-height: 1.5; }
+.button { display: inline-block; border: none; background: #2563eb; color: white; padding: 13px 20px; border-radius: 14px; cursor: pointer; font-weight: 700; margin-top: 12px; }
+.hero .button { background: white; color: #1d4ed8; }
+.grid, .flash-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 18px; }
+.card { background: white; border-radius: 24px; padding: 24px; box-shadow: 0 10px 25px rgba(15, 23, 42, .08); margin-bottom: 18px; }
+.score-card { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); border-radius: 24px; padding: 28px; display: flex; flex-direction: column; gap: 10px; }
+.score-card strong { font-size: 30px; }
+.lesson p { line-height: 1.6; }
+.example { background: #eff6ff; border-left: 5px solid #2563eb; padding: 14px; border-radius: 12px; }
+.flash-card { text-align: left; min-height: 150px; border: none; background: white; border-radius: 22px; padding: 22px; box-shadow: 0 10px 25px rgba(15, 23, 42, .08); cursor: pointer; }
+.flash-card strong { font-size: 24px; display: block; margin-bottom: 12px; }
+.options { display: grid; gap: 12px; margin: 20px 0; }
+.option { border: 2px solid #dbeafe; background: #f8fafc; border-radius: 16px; padding: 14px; cursor: pointer; font-size: 16px; text-align: left; }
+.option:hover { background: #eff6ff; }
+.option:disabled { opacity: .75; cursor: not-allowed; }
+.feedback { padding: 14px; border-radius: 14px; background: #f1f5f9; margin: 12px 0; }
+.ok { background: #dcfce7; color: #166534; }
+.bad { background: #fee2e2; color: #991b1b; }
+.progress, .game-top { display: flex; justify-content: space-between; color: #64748b; font-weight: 700; margin-bottom: 14px; }
+.big-score { font-size: 48px; font-weight: 900; color: #2563eb; margin: 10px 0; }
+.result, .quiz-card, .game-card { max-width: 750px; }
+@media (max-width: 760px) {
+    .shell { flex-direction: column; }
+    .sidebar { width: 100%; }
+    .hero { grid-template-columns: 1fr; padding: 26px; }
+    .content { padding: 20px; }
+}
+.lesson-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 18px; align-items: start; }
+.tip { background: #fefce8; border-left: 5px solid #eab308; padding: 14px; border-radius: 12px; margin-top: 12px; }
+.small-note { font-size: 14px; color: #475569; background: #f8fafc; border-radius: 12px; padding: 12px; }

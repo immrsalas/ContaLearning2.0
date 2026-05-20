@@ -1,0 +1,41 @@
+@page "/repaso"
+
+<h1>Repaso rápido</h1>
+<p class="muted">Tarjetas para memorizar conceptos antes de jugar.</p>
+
+<div class="flash-grid">
+@foreach (var tarjeta in tarjetas)
+{
+    <button class="flash-card" @onclick="() => tarjeta.Mostrar = !tarjeta.Mostrar">
+        <strong>@tarjeta.Frente</strong>
+        @if (tarjeta.Mostrar)
+        {
+            <p>@tarjeta.Reverso</p>
+        }
+        else
+        {
+            <small>Haz clic para revelar</small>
+        }
+    </button>
+}
+</div>
+
+@code {
+    private List<Tarjeta> tarjetas = new()
+    {
+        new("Activo", "Bienes y derechos que posee la empresa."),
+        new("Pasivo", "Deudas y obligaciones por pagar."),
+        new("Capital", "Aportaciones del dueño o socios."),
+        new("Cargo", "Registro del lado izquierdo de la cuenta T."),
+        new("Abono", "Registro del lado derecho de la cuenta T."),
+        new("Cuenta T", "Esquema visual para ordenar debe y haber.")
+    };
+
+    private class Tarjeta
+    {
+        public string Frente { get; set; }
+        public string Reverso { get; set; }
+        public bool Mostrar { get; set; }
+        public Tarjeta(string frente, string reverso) { Frente = frente; Reverso = reverso; }
+    }
+}
